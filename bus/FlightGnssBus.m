@@ -1,0 +1,6 @@
+function bus=FlightGnssBus
+%FLIGHTGNSSBUS Antenna position (rad, rad, m), velocity and their NED uncertainty.
+bus=flight_make_bus({'PositionLLH',3,'double',''; 'VelocityNED',3,'double','m/s'; ...
+    'PositionStdNED',3,'double','m'; 'VelocityStdNED',3,'double','m/s'; ...
+    'PositionValid',1,'double',''; 'VelocityValid',1,'double',''});
+end

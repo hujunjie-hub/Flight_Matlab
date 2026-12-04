@@ -1,0 +1,48 @@
+{
+  "entryModels": ["Flight_FMS", "Flight_Control"],
+  "supportModels": ["Flight_X4Demand", "Flight_NMPC"],
+  "ports": [
+    {
+      "name": "land_detector",
+      "group": "FlightManagement",
+      "models": ["Flight_LandDetector"],
+      "template": "fms_land_generated.c",
+      "source": "fms_land_tick.c"
+    },
+    {
+      "name": "operator_authority",
+      "group": "FlightManagement",
+      "models": ["Flight_OperatorAuthority"],
+      "template": "fms_authority_generated.c",
+      "source": "fms_authority_update.c"
+    },
+    {
+      "name": "failsafe",
+      "group": "FlightManagement",
+      "models": ["Flight_FailsafeDecision"],
+      "template": "fms_failsafe_generated.c",
+      "source": "fms_failsafe_update.c"
+    },
+    {
+      "name": "x4_allocation",
+      "group": "Control",
+      "models": ["Flight_X4Allocation", "Flight_X4Inverse"],
+      "template": "x4_allocation_generated.c",
+      "source": "control_allocation.c"
+    },
+    {
+      "name": "rate_adrc",
+      "group": "Control",
+      "models": ["Flight_RateADRC"],
+      "template": "rate_adrc_generated.c",
+      "source": "rate_adrc.c"
+    },
+    {
+      "name": "control_reference",
+      "group": "Control",
+      "models": ["Flight_ReferenceGrid", "Flight_ReferenceCurve"],
+      "template": "control_reference_generated.c",
+      "source": "control_reference.c"
+    }
+  ]
+}
