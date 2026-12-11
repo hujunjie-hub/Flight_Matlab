@@ -7,26 +7,6 @@ _Static_assert(PRODUCT_PREVIEW_COUNT == 24 && PRODUCT_PREVIEW_STEP_US == 20000 &
 _Static_assert(STATUS_OK == 0 && STATUS_INVALID_ARGUMENT == -1 && STATUS_NUMERIC_ERROR == -5 &&
                STATUS_STALE_DATA == -10, "MotionReference status contract changed");
 
-/* Preserve the M5-06 instrumentation hooks used by the consumer error proof. */
-float control_reference_convert_local_time_ex(uint64_t local_us, float scale, double addition)
-{
-    float base = (float)local_us * scale;
-    return addition == 0.0 ? base : (float)((double)base + addition);
-}
-
-float control_reference_convert_local_time(uint64_t local_us, float scale)
-{
-    return control_reference_convert_local_time_ex(local_us, scale, 0.0);
-}
-
-uint8_t control_reference_time_within_gamma2(float local_seconds, uint64_t local_us)
-{
-    const double nu2 = nextafter(2.0 * 0x1p-24, INFINITY);
-    const double gamma2 = nextafter(nu2 / (1.0 - nu2), INFINITY);
-    const double exact = (double)local_us / 1000000.0;
-    return (uint8_t)(fabs((double)local_seconds - exact) <= nextafter(gamma2 * exact, INFINITY));
-}
-
 static Status grid_step(const MotionReference *reference, uint64_t time,
                         uint32_t trusted_step, uint8_t operation, ExtY_Flight_ReferenceGrid_T *grid)
 {

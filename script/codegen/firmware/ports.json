@@ -1,45 +1,38 @@
 {
   "entryModels": ["Flight_FMS", "Flight_Control"],
-  "supportModels": ["Flight_X4Demand", "Flight_NMPC"],
+  "supportModels": ["Flight_X4Demand", "Flight_NMPC", "Flight_FailsafeDecision"],
   "ports": [
     {
       "name": "land_detector",
-      "group": "FlightManagement",
+      "referenceFiles": ["fms/quad_x4/flight_safety/fms_safety.c", "fms/quad_x4/flight_state_machine/fms.c", "fms/quad_x4/flight_state_machine/fms_internal.h"],
       "models": ["Flight_LandDetector"],
       "template": "fms_land_generated.c",
       "source": "fms_land_tick.c"
     },
     {
       "name": "operator_authority",
-      "group": "FlightManagement",
+      "referenceFiles": ["fms/quad_x4/operator_authority/operator_authority.c", "fms/quad_x4/flight_state_machine/fms_internal.h"],
       "models": ["Flight_OperatorAuthority"],
       "template": "fms_authority_generated.c",
       "source": "fms_authority_update.c"
     },
     {
-      "name": "failsafe",
-      "group": "FlightManagement",
-      "models": ["Flight_FailsafeDecision"],
-      "template": "fms_failsafe_generated.c",
-      "source": "fms_failsafe_update.c"
-    },
-    {
       "name": "x4_allocation",
-      "group": "Control",
+      "referenceFiles": ["control/inner_loop/quad_x4/control_allocation/control_allocation.c", "control/inner_loop/quad_x4/attitude_rate_control/controller_internal.h"],
       "models": ["Flight_X4Allocation", "Flight_X4Inverse"],
       "template": "x4_allocation_generated.c",
       "source": "control_allocation.c"
     },
     {
       "name": "rate_adrc",
-      "group": "Control",
+      "referenceFiles": ["control/inner_loop/quad_x4/attitude_rate_control/rate_adrc.c", "control/inner_loop/quad_x4/attitude_rate_control/rate_adrc.h"],
       "models": ["Flight_RateADRC"],
       "template": "rate_adrc_generated.c",
       "source": "rate_adrc.c"
     },
     {
       "name": "control_reference",
-      "group": "Control",
+      "referenceFiles": ["control/outer_loop/quad_x4/position_tracking/control_reference.c", "control/inner_loop/quad_x4/attitude_rate_control/controller_internal.h"],
       "models": ["Flight_ReferenceGrid", "Flight_ReferenceCurve"],
       "template": "control_reference_generated.c",
       "source": "control_reference.c"

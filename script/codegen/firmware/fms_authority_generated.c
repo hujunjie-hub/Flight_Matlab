@@ -34,6 +34,7 @@ void fms_authority_update(FmsEngine *engine, const FmsInputs *input)
     Flight_OperatorAuthority_U.OperatorContext[6] = engine->mission.state == MISSION_STATE_RUNNING;
     Flight_OperatorAuthority_U.OperatorContext[7] = engine->flight.failsafe_level;
     Flight_OperatorAuthority_U.OperatorContext[8] = engine->authority.owner;
+    Flight_OperatorAuthority_U.OperatorContext[9] = engine->flight.obstacle_recovery_mode != FLIGHT_MODE_NONE;
     Flight_OperatorAuthority_U.SwitchMemory[0] = engine->authority.last_mode_bits;
     Flight_OperatorAuthority_U.SwitchMemory[1] = engine->authority.latched;
     Flight_OperatorAuthority_U.SwitchMemory[2] = engine->authority.mapped_mode_pending;

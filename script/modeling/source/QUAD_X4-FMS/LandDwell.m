@@ -28,7 +28,20 @@ end
 if desired~=next(1)
     dwell=uint64(200000);
     if desired==1, dwell=uint64(2000000); end
-    if elapsed(nowUs,nextTimes(2))<dwell, return; end
+    if elapsed(nowUs,nextTimes(2))<dwell
+        if desired==1
+            % Contact is advisory until the LANDED dwell completes.
+            if next(1)~=0
+                next(1)=uint32(0);
+                nextTimes(1)=nowUs;
+                next(3)=nextRevision(next(3));
+            end
+            next(4)=uint32(1);
+            next(5)=uint32(0);
+            nextConfidence=single(0.5);
+        end
+        return
+    end
     next(1)=uint32(desired);
     nextTimes(1)=nextTimes(2);
     next(3)=nextRevision(next(3));

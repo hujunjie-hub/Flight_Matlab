@@ -1,142 +1,89 @@
-"""Install validated MBD port sources into a Flight firmware candidate tree."""
+"""Package verified Simulink ports without changing firmware sources."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
-import shutil
+import tempfile
 
 
-PORT_MANIFEST = Path(__file__).resolve().parent / "firmware" / "ports.json"
-RUNTIME_SOURCES = {"rt_nonfinite.c", "rtGetInf.c", "rtGetNaN.c"}
-LAND_SOURCE = "fms/quad_x4/flight_safety/fms_safety.c"
-AUTHORITY_SOURCE = "fms/quad_x4/operator_authority/operator_authority.c"
-LEGACY_SOURCES = {
-    "inner": {"attitude_rate_control/rate_adrc.c", "control_allocation/control_allocation.c"},
-    "outer": {"position_tracking/control_reference.c"},
-}
-SELECTION_BEGIN = "# BEGIN FLIGHT MBD PORTS"
-SELECTION_END = "# END FLIGHT MBD PORTS"
-SELECTION_ANCHOR = "    group.extend(DefineGroup(name, sources, depend=[dependency], CPPPATH=paths,"
+ROOT = Path(__file__).resolve().parents[2]
+PORT_MANIFEST = Path(__file__).with_name('firmware') / 'ports.json'
+RUNTIME_SOURCES = {'rt_nonfinite.c', 'rtGetInf.c', 'rtGetNaN.c'}
 
 
-def update_selection(source, groups):
-    group_lines = []
-    for group, paths in groups.items():
-        group_lines.append(f"    if name == {group!r}:")
-        if group == "Control":
-            for prefix, replacements in LEGACY_SOURCES.items():
-                group_lines.append(
-                    f"        sources = [path for path in sources if path not in "
-                    f"[{prefix} + '/' + filename for filename in {sorted(replacements)!r}]]"
-                )
-        group_lines.extend(["        sources = sources + [",
-                            *(f"            {path!r}," for path in paths),
-                            "        ]"])
-    selection = "\n".join(["    " + SELECTION_BEGIN, *group_lines, "    " + SELECTION_END, ""])
-    if SELECTION_BEGIN in source:
-        before, separator, after = source.partition("    " + SELECTION_BEGIN)
-        _, end, rest = after.partition("    " + SELECTION_END + "\n")
-        if not separator or not end:
-            raise ValueError("Cannot replace existing MBD source selection")
-        return before + selection + rest
-    if source.count(SELECTION_ANCHOR) != 1:
-        raise ValueError("Review the firmware model source selection")
-    if not all(repr(path) in source for paths in LEGACY_SOURCES.values() for path in paths):
-        raise ValueError("Firmware Control sources have changed")
-    return source.replace(SELECTION_ANCHOR, selection + SELECTION_ANCHOR, 1)
-
-
-def replace_fms_functions(path, names, previously_staged):
-    source = path.read_text(encoding="utf-8")
-    for name in names:
-        pattern = rf"(?ms)^(?:static uint(?:8|32)_t|void) {name}\([^;]*?\)\s*\{{.*?^\}}(?:\n\n|\n?\Z)"
-        source, count = re.subn(pattern, "", source)
-        if (count == 0 and not previously_staged) or count > 1:
-            raise ValueError(f"Review the firmware definition of {name}")
-    return source
-
-
-def stage(flight, code):
-    ports = json.loads(PORT_MANIFEST.read_text(encoding="utf-8"))["ports"]
-    model = flight / "middleware" / "model"
-    sconscript = model / "SConscript"
-    generated = model / "generated_mbd"
-    input_sources = {}
-    groups = {"FlightManagement": [], "Control": []}
+def package(code, output, flight):
+    definitions = json.loads(PORT_MANIFEST.read_text(encoding='utf-8'))['ports']
+    report = json.loads((code / 'verification' / 'report.json').read_text(encoding='utf-8-sig'))
+    ports = {}
+    files = {}
+    verified_contents = {}
     runtime = {}
-    shared = {}
-
-    for definition in ports:
-        port = definition["name"]
-        required = {definition["source"], *(name + ".c" for name in definition["models"])}
-        bundle = code / "flight_ports" / port
-        files = sorted(path for path in bundle.iterdir() if path.suffix in {".c", ".h"})
-        if not required.issubset(path.name for path in files):
-            raise ValueError(f"Incomplete MBD export: {bundle}")
-        group = definition["group"]
-        for path in files:
-            relative = Path(port) / path.name
-            input_sources[relative] = path
-            if path.suffix != ".c":
-                continue
-            selected = (Path("generated_mbd") / relative).as_posix()
+    shared_paths = []
+    references = {}
+    for definition in definitions:
+        name = definition['name']
+        if name not in report['verified_ports']:
+            raise ValueError(f'Run the Flight parity tests for {name} before packaging')
+        for source in definition['referenceFiles']:
+            relative = 'middleware/model/' + source
+            digest = sha256((flight / relative).read_text(encoding='utf-8-sig').encode('utf-8')).hexdigest()
+            if report['firmware_files'].get(relative) != digest:
+                raise ValueError(f'Rerun parity after changing {relative}')
+            references[relative] = digest
+        ports[name] = []
+        bundle = code / 'flight_ports' / name
+        inputs = sorted(p for p in bundle.iterdir() if p.is_file() and p.suffix in {'.c', '.h'})
+        required = {definition['source'], *(model + '.c' for model in definition['models'])}
+        if required - {path.name for path in inputs}:
+            raise ValueError(f'Incomplete code generation for {name}')
+        for path in inputs:
+            relative = path.relative_to(code).as_posix()
+            contents = path.read_bytes()
+            digest = sha256(contents).hexdigest()
+            if report['files'].get(relative) != digest:
+                raise ValueError(f'Rerun parity after changing {relative}')
+            files[relative] = digest
+            verified_contents[relative] = contents
             if path.name in RUNTIME_SOURCES:
-                contents = re.sub(rb"/\*.*?\*/\s*", b"", path.read_bytes(), flags=re.S)
-                if path.name in runtime:
-                    if contents != runtime[path.name]:
-                        raise ValueError(f"Incompatible generated C runtime source: {path}")
-                    continue
-                runtime[path.name] = contents
-                shared[path.name] = selected
-            else:
-                groups[group].append(selected)
+                body = re.sub(rb'/\*.*?\*/\s*', b'', contents, flags=re.S)
+                if path.name in runtime and runtime[path.name] != body:
+                    raise ValueError(f'Incompatible generated C runtime: {relative}')
+                if path.name not in runtime:
+                    runtime[path.name] = body
+                    shared_paths.append(relative)
+            elif path.suffix == '.c':
+                ports[name].append(relative)
 
-    source_selection = sconscript.read_text(encoding="utf-8")
-    previously_staged = SELECTION_BEGIN in source_selection
-    fms_replacements = {
-        model / LAND_SOURCE: ("fms_land_dwell_us", "fms_land_tick"),
-        model / AUTHORITY_SOURCE: ("fms_authority_update", "fms_nav_attitude_invalid",
-                                   "fms_first_reference_pending", "fms_failsafe_update"),
-    }
-    fms_changes = {
-        path: replace_fms_functions(path, names, previously_staged)
-        for path, names in fms_replacements.items()
-    }
-    selection = update_selection(source_selection, groups)
-    runtime_begin = "# BEGIN FLIGHT MBD RUNTIME"
-    runtime_end = "# END FLIGHT MBD RUNTIME"
-    selection = re.sub(rf"(?ms)^{runtime_begin}\n.*?^{runtime_end}\n", "", selection)
-    anchor = "if GetDepend('FMS_ENABLE') or GetDepend('GUIDANCE_ENABLE'):"
-    if selection.count(anchor) != 1:
-        raise ValueError("Review the firmware group selection")
-    # Compile the shared C runtime wherever either model owner is enabled.
-    runtime_group = (
-        f"{runtime_begin}\n"
-        "if GetDepend('FMS_ENABLE') or GetDepend('CONTROLLER_ENABLE'):\n"
-        f"    group.extend(DefineGroup('MbdRuntime', {list(shared.values())!r}, depend=[]))\n"
-        f"{runtime_end}\n"
-    )
-    selection = selection.replace(anchor, runtime_group + anchor, 1)
-
-    for relative, path in input_sources.items():
-        destination = generated / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, destination)
-    for path, source in fms_changes.items():
-        path.write_text(source, encoding="utf-8")
-    sconscript.write_text(selection, encoding="utf-8")
-    (generated / "ports.json").write_text(json.dumps({
-        "ports": [port["name"] for port in ports], "groups": groups, "runtime": list(shared.values()),
-        "generated_files": sorted(path.as_posix() for path in input_sources),
-    }, indent=2) + "\n", encoding="utf-8")
-    print(f"Staged {len(ports)} MBD ports in {flight}")
+    manifest = json.dumps({'schema': 1, 'firmware_commit': report['firmware_commit'],
+                           'firmware_files': references,
+                           'ports': ports, 'runtime': shared_paths, 'files': files}, indent=2) + '\n'
+    version = sha256(manifest.encode('utf-8')).hexdigest()
+    output.mkdir(parents=True, exist_ok=True)
+    target = output / version
+    if target.is_dir():
+        if ((target / 'bundle.json').read_text(encoding='utf-8') != manifest or
+                any(sha256((target / path).read_bytes()).hexdigest() != digest
+                    for path, digest in files.items())):
+            raise ValueError(f'Existing bundle is incomplete or modified: {target}')
+        return target
+    with tempfile.TemporaryDirectory(dir=output) as folder:
+        draft = Path(folder) / 'bundle'
+        for relative, contents in verified_contents.items():
+            destination = draft / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(contents)
+        (draft / 'bundle.json').write_text(manifest, encoding='utf-8')
+        draft.rename(target)
+    return target
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("flight_candidate", type=Path)
-    parser.add_argument("--code", type=Path,
-                        default=Path(__file__).resolve().parents[2] / "work/mbd_codegen/arm_stm32")
+    parser.add_argument('flight_candidate', nargs='?', type=Path, default=ROOT.parent / 'Flight')
+    parser.add_argument('--code', type=Path, default=ROOT / 'work/mbd_codegen/arm_stm32')
+    parser.add_argument('--output', type=Path, help='Bundle parent directory; defaults to Flight/work/mbd_bundle')
     options = parser.parse_args()
-    stage(options.flight_candidate.resolve(), options.code.resolve())
+    output = options.output or options.flight_candidate / 'work/mbd_bundle'
+    print(package(options.code.resolve(), output.resolve(), options.flight_candidate.resolve()))

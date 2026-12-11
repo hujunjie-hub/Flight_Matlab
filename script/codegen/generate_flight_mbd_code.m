@@ -3,10 +3,12 @@ function output = generate_flight_mbd_code(output,options)
 arguments
     output (1,1) string = ""
     options.PackageFirmware (1,1) logical = true
+    options.SynchronizedOnly (1,1) logical = false
 end
 [root,~,selection]=flight_startup;
 firmware=fullfile(root,'script','codegen','firmware');
 manifest=jsondecode(fileread(fullfile(firmware,'ports.json')));
+ports=manifest.ports;
 stock=selection.FMS=="QUAD_X4-FMS" && selection.Controller=="QUAD_X4-Controller";
 if strlength(output)==0
     target="arm_stm32";
@@ -22,9 +24,13 @@ restore=onCleanup(@()Simulink.fileGenControl('setConfig','config',old)); %#ok<NA
 Simulink.fileGenControl('set','CacheFolder',fullfile(output,'cache'), ...
     'CodeGenFolder',output,'createDir',true);
 models=manifest.entryModels(:);
-if stock || options.PackageFirmware
-    portModels=cellfun(@(names)names(:),{manifest.ports.models},'UniformOutput',false);
-    models=unique([vertcat(portModels{:});manifest.supportModels(:);models],'stable');
+if stock || options.PackageFirmware || options.SynchronizedOnly
+    portModels=cellfun(@(names)names(:),{ports.models},'UniformOutput',false);
+    if options.SynchronizedOnly
+        models=vertcat(portModels{:});
+    else
+        models=unique([vertcat(portModels{:});manifest.supportModels(:);models],'stable');
+    end
 end
 for index=1:numel(models)
     name=models{index};
@@ -41,11 +47,11 @@ for index=1:numel(models)
     clear closeExport
 end
 if options.PackageFirmware
-    for port=1:numel(manifest.ports)
-        exportPort(firmware,output,manifest.ports(port));
+    for port=1:numel(ports)
+        exportPort(firmware,output,ports(port));
     end
 end
-fprintf('Generated Flight FMS and Control in %s\n',output);
+fprintf('Generated %d Flight model targets in %s\n',numel(models),output);
 end
 
 function temporary = loadModuleExport(name,output,selection)

@@ -85,16 +85,3 @@ Status control_allocate_from_previous(const float inv[4][4], const float eff[4][
 {
     return allocate(inv, eff, wrench, lo, hi, min_thrust, max_thrust, previous, 2u, out);
 }
-
-Status control_allocate(const float inv[4][4], const float eff[4][4],
-                        const float wrench[4], const float lo[4], const float hi[4],
-                        ControlAllocation *out)
-{
-    float min_thrust = 0.0f;
-    float max_thrust = 0.0f;
-    for (unsigned i = 0; i < 4; ++i) {
-        min_thrust += lo[i];
-        max_thrust += hi[i];
-    }
-    return control_allocate_limited(inv, eff, wrench, lo, hi, min_thrust, max_thrust, out);
-}

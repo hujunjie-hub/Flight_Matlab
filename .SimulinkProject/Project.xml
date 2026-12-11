@@ -249,15 +249,6 @@
                             </Category>
                         </Info>
                     </File>
-                    <File Location="legacy_sil">
-                        <Info/>
-                        <DIR_SIGNIFIER Location="1">
-                            <Info/>
-                        </DIR_SIGNIFIER>
-                        <File Location="sensor_alignment.yaml">
-                            <Info/>
-                        </File>
-                    </File>
                     <File Location="plant_default_config.mat">
                         <Info>
                             <Category UUID="FileClassCategory">
@@ -335,15 +326,6 @@
                     <DIR_SIGNIFIER Location="1">
                         <Info/>
                     </DIR_SIGNIFIER>
-                    <File Location="legacy_sil">
-                        <Info/>
-                        <DIR_SIGNIFIER Location="1">
-                            <Info/>
-                        </DIR_SIGNIFIER>
-                        <File Location="profile_manifest.json">
-                            <Info/>
-                        </File>
-                    </File>
                     <File Location="simulation_default_config.mat">
                         <Info>
                             <Category UUID="FileClassCategory">
@@ -353,51 +335,12 @@
                     </File>
                 </File>
             </File>
-            <File Location="sil">
-                <Info/>
-                <DIR_SIGNIFIER Location="1">
-                    <Info/>
-                </DIR_SIGNIFIER>
-                <File Location="FMT_FlightCore.slx">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="Flight_Parameters.sldd">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="config">
-                    <Info/>
-                    <DIR_SIGNIFIER Location="1">
-                        <Info/>
-                    </DIR_SIGNIFIER>
-                    <File Location="estimator_tuning.yaml">
-                        <Info/>
-                    </File>
-                    <File Location="controller_tuning.yaml">
-                        <Info/>
-                    </File>
-                </File>
-            </File>
             <File Location="recordings">
                 <Info/>
                 <DIR_SIGNIFIER Location="1">
                     <Info/>
                 </DIR_SIGNIFIER>
                 <File Location="flight_mbd_recording.mat">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="flight_sil_recording.mat">
                     <Info>
                         <Category UUID="FileClassCategory">
                             <Label UUID="design"/>
@@ -424,13 +367,6 @@
                     <Info/>
                 </DIR_SIGNIFIER>
                 <File Location="control_reference_parity.c">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="failsafe_parity.c">
                     <Info>
                         <Category UUID="FileClassCategory">
                             <Label UUID="design"/>
@@ -507,6 +443,9 @@
                 <File Location="stage_flight_mbd_ports.py">
                     <Info/>
                 </File>
+                <File Location="sync_flight_mbd.ps1">
+                    <Info/>
+                </File>
                 <File Location="firmware">
                     <Info/>
                     <DIR_SIGNIFIER Location="1">
@@ -520,13 +459,6 @@
                         </Info>
                     </File>
                     <File Location="fms_authority_generated.c">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fms_failsafe_generated.c">
                         <Info>
                             <Category UUID="FileClassCategory">
                                 <Label UUID="design"/>
@@ -1136,60 +1068,6 @@
                 <DIR_SIGNIFIER Location="1">
                     <Info/>
                 </DIR_SIGNIFIER>
-                <File Location="sil">
-                    <Info/>
-                    <DIR_SIGNIFIER Location="1">
-                        <Info/>
-                    </DIR_SIGNIFIER>
-                    <File Location="build_flight_mex.m">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="build_flight_runtime.ps1">
-                        <Info/>
-                    </File>
-                    <File Location="fmt_default_input.m">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fmt_flight_metadata.m">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fmt_flight_nav_width.m">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="generate_parameters.m">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="record_flight_baseline.py">
-                        <Info/>
-                    </File>
-                    <File Location="build_mbd_plant_mex.m">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                </File>
                 <File Location="flight_simulation_profile.m">
                     <Info>
                         <Category UUID="FileClassCategory">
@@ -1251,166 +1129,6 @@
                     </Category>
                 </Info>
             </File>
-            <File Location="sil">
-                <Info/>
-                <DIR_SIGNIFIER Location="1">
-                    <Info/>
-                </DIR_SIGNIFIER>
-                <File Location="flight_host_fixture.inc">
-                    <Info/>
-                </File>
-                <File Location="fmt_flight_runtime.c">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="fmt_flight_runtime.h">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="fmt_flight_sfun.c">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="fmt_plant_sensors_sfun.c">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="fmt_sensor_simulation.c">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="fmt_sensor_simulation.h">
-                    <Info>
-                        <Category UUID="FileClassCategory">
-                            <Label UUID="design"/>
-                        </Category>
-                    </Info>
-                </File>
-                <File Location="host_stubs">
-                    <Info/>
-                    <DIR_SIGNIFIER Location="1">
-                        <Info/>
-                    </DIR_SIGNIFIER>
-                    <File Location="board.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="dfs_file.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="drivers">
-                        <Info/>
-                        <DIR_SIGNIFIER Location="1">
-                            <Info/>
-                        </DIR_SIGNIFIER>
-                        <File Location="mtd_nor.h">
-                            <Info>
-                                <Category UUID="FileClassCategory">
-                                    <Label UUID="design"/>
-                                </Category>
-                            </Info>
-                        </File>
-                    </File>
-                    <File Location="finsh.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="rtdbg.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="rtdevice.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="rtthread.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="ulog.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                </File>
-                <File Location="plant">
-                    <Info/>
-                    <DIR_SIGNIFIER Location="1">
-                        <Info/>
-                    </DIR_SIGNIFIER>
-                    <File Location="fmt_ground_sfun.c">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fmt_normalize_sfun.c">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fmt_plant_validation.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fmt_rigid_sfun.c">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                    <File Location="fmt_rotation.h">
-                        <Info>
-                            <Category UUID="FileClassCategory">
-                                <Label UUID="design"/>
-                            </Category>
-                        </Info>
-                    </File>
-                </File>
-            </File>
         </File>
     </Files>
     <Categories Location="Root">
@@ -1460,12 +1178,6 @@
         </Reference>
         <Reference Location="bee1a6a8-b3ec-4352-9138-74d7363923c4">
             <Info Ref="model/INS" Type="Relative"/>
-        </Reference>
-        <Reference Location="107dd05b-88e5-4a56-8e11-df7bf8d9dc7c">
-            <Info Ref="simulation/sil" Type="Relative"/>
-        </Reference>
-        <Reference Location="3eb3a566-d0cf-4d21-96ab-c70999ce269b">
-            <Info Ref="script/simulation/sil" Type="Relative"/>
         </Reference>
         <Reference Location="417dfe02-d59b-4068-96d7-5ab8c02d20fb">
             <Info Ref="script" Type="Relative"/>

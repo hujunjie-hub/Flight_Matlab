@@ -75,23 +75,35 @@ out = run_plant_simulation(time,thrustN,Parameters=struct('MotorTimeConstantS',0
 
 可覆盖 `MassKg`、`InertiaKgM2`（3×3）、`MotorThrustCoefficient`、`MotorTimeConstantS`、`DragNEDKgPerS`（三轴）和 `RateDampingNmS`。确认后的辨识值可写入 [vehicle_model.yaml](model/Plant/QUAD_X4-Plant/vehicle_model.yaml) 的 `identified_parameters`，再运行 `plant_init` 使 MILSIM 和开环共用新参数。单次 `Parameters` 覆盖优先于 YAML。
 
-## 生成 C 和更新固件副本
+## 与 Flight 固件同步开发
+
+在 Simulink 或 Stateflow 中修改并保存模型，再从工程根目录运行同步脚本。默认对接同级 `Flight`，可用 `-FlightRoot` 指定另一个固件工作树。
+
+```powershell
+pwsh -NoProfile -File script/codegen/sync_flight_mbd.ps1
+```
+
+同步脚本先跑 MILSIM 和 DataSIM，再用 Embedded Coder 生成代码，针对指定 Flight 的接口跑 Host 行为对照和 Cortex-M7 编译。通过后输出 `FLIGHT_MBD_BUNDLE`，可带 `-Build` 在指定固件工作树中完成链接，也可把输出路径带给 SCons。
+
+```powershell
+$env:FLIGHT_MBD_BUNDLE = '<同步脚本输出的绝对路径>'
+scons -Q
+```
+
+SCons 通过环境变量选用生成包，常规构建使用固件原生实现。同步只生成固件实际选用的接口模型。生成包记录验证时的 Flight 提交及相关原生实现和接口摘要。相关源文件变化后重新执行同步脚本即可更新。生成包和中间文件都位于 `work/mbd_codegen`，其中的 C 来自保存的模型和接口适配模板。
+
+单独生成模型 C 时可在 MATLAB 中运行以下命令。
 
 ```matlab
 Flight_Matlab_Init
 generate_flight_mbd_code
 ```
 
-```powershell
-pwsh -NoProfile -File tests/mbd/verify_flight_mbd_code.ps1
-python script/codegen/stage_flight_mbd_ports.py <Flight副本路径>
-```
+生成的源码放在 `work/mbd_codegen/arm_stm32`，Simulink 缓存放在 `work/simulink`。手写 C 集中在 [固件接口适配](script/codegen/firmware) 和 [ABI 对照测试](tests/mbd)。参考轨迹的底层时钟转换由 Flight 提供。
 
-在固件副本中运行 `scons -Q` 编译。生成的源码放在 `work/mbd_codegen/arm_stm32`，Simulink 缓存放在 `work/simulink`。固件接口模板位于 [script/codegen/firmware](script/codegen/firmware)。旧 SIL 的模型、字典和参数位于 [simulation/sil](simulation/sil)，其 MEX 源码位于 [lib/sil](lib/sil)，构建脚本位于 [script/simulation/sil](script/simulation/sil)。
+生成、校验和固件暂存脚本共用一份 [固件接口清单](script/codegen/firmware/ports.json)，其中记录模型、源文件模板和用于对照的固件实现。
 
-生成、校验和固件暂存脚本共用一份 [固件接口清单](script/codegen/firmware/ports.json)，其中记录模型、源文件模板和固件分组。
-
-旧 SIL 的 DLL 可用 `script/simulation/sil/build_flight_runtime.ps1 -FlightRoot <Flight历史检出路径>` 重建，已验证的 Flight 版本是 `00a33077`。该版本提供旧 SIL 依赖的 GNSS 和 MPC 诊断接口。
+历史 SIL 的模型、回放和 MEX 源码可从本仓库提交 `ec6ea95` 取回，其验证使用的 Flight 版本为 `00a33077`。当前工程的仿真入口为原生 MILSIM 和 DataSIM。
 
 只导出模型的 C 时使用 `generate_flight_mbd_code(PackageFirmware=false)`。固件编译阶段从 Flight 自己的源目录读取接口头文件。
 
@@ -99,9 +111,9 @@ python script/codegen/stage_flight_mbd_ports.py <Flight副本路径>
 | --- | --- |
 | `fms_land_tick` | `Flight_FMS/LandingDetection/LandedDetector` |
 | `fms_authority_update` | `Flight_FMS/FirmwareAlgorithms/Flight_OperatorAuthority` |
-| `fms_failsafe_update` | `Flight_FMS/FirmwareAlgorithms/Flight_FailsafeDecision` |
+| `fms_failsafe_update` | 同步构建使用 Flight 的原生实现，`Flight_FMS/FirmwareAlgorithms/Flight_FailsafeDecision` 保留为独立候选 |
 | `control_sample_reference*` | `Flight_Control/FirmwareAlgorithms` 内的 `Flight_ReferenceGrid` 和 `Flight_ReferenceCurve` |
-| `control_allocate*`、`control_inverse4` | `Flight_Control/MotorAllocation/X4_ControlAllocation/X4Allocator` 和 `Flight_Control/FirmwareAlgorithms/Flight_X4Inverse` |
+| `control_allocate_limited`、`control_allocate_from_previous`、`control_inverse4` | `Flight_Control/MotorAllocation/X4_ControlAllocation/X4Allocator` 和 `Flight_Control/FirmwareAlgorithms/Flight_X4Inverse` |
 | `rate_adrc_torque` | `Flight_Control/BodyRateLoop_1ms/RateObserver` |
 
 整模块固件迁移仍待完成。FMS 还需迁移任务事务、围栏、原点重置及执行许可。Control 还需迁移生产 NMPC、实时调度、上下文检查及 M7 回执。

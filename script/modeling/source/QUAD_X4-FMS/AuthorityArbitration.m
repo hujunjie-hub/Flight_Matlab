@@ -1,7 +1,7 @@
 function [nextSwitch,nextTime,actions] = AuthorityArbitration(nowUs,switchBits,flags,previousSwitch,previousTime,armed)
 %#codegen
 % flags: bench, critical energy, terminal, fresh RC, operator valid,
-% requested mode ready, mission running, failsafe level, owner.
+% requested mode ready, mission running, failsafe level, owner, obstacle recovery.
 % switch state: last bits, takeover latch, pending mapped mode.
 % actions: owner change (255 holds), takeover, takeover mode, mapped mode.
 bits=uint32(0);
@@ -36,7 +36,7 @@ if ~armed
     return
 end
 
-if takeover
+if takeover && (flags(10)==0 || pilot~=4)
     if flags(6)~=0
         nextSwitch(2)=uint32(1);
         nextTime(1)=nowUs;

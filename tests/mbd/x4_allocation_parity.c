@@ -4,8 +4,6 @@
 #include "attitude_rate_control/controller_internal.h"
 
 int flight_reference_inverse4(const float in[4][4], float out[4][4]);
-Status control_allocate(const float inv[4][4], const float eff[4][4],
-    const float wrench[4], const float lo[4], const float hi[4], ControlAllocation *out);
 Status flight_reference_allocate_limited(const float inv[4][4], const float eff[4][4],
     const float wrench[4], const float lo[4], const float hi[4], float minimum,
     float maximum, ControlAllocation *out);
@@ -85,7 +83,7 @@ int main(void)
                 full_maximum += hi[j];
             }
             first = flight_reference_allocate_limited(inv, eff, w, lo, hi, full_minimum, full_maximum, &a);
-            second = control_allocate(inv, eff, w, lo, hi, &b);
+            second = control_allocate_limited(inv, eff, w, lo, hi, full_minimum, full_maximum, &b);
             break;
         }
         case 1:

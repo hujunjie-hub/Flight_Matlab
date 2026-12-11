@@ -70,6 +70,8 @@ int main(void)
         if (k >= 16 && k <= 18) bits = FLIGHT_MODE_AUTO_MISSION;
         if (k == 20 || k == 24)
             bits = PRODUCT_MODE_SWITCH_MAPPED | PRODUCT_MODE_TAKEOVER_EDGE | FLIGHT_MODE_MANUAL_RATE;
+        if (k == 23)
+            bits = PRODUCT_MODE_SWITCH_MAPPED | PRODUCT_MODE_TAKEOVER_EDGE | FLIGHT_MODE_POS_HOLD;
         op.payload.mode_switch_bits = bits;
         const FmsInputs in = {
             .now_us = UINT64_C(4290000000) + UINT64_C(20000) * i,
@@ -81,6 +83,8 @@ int main(void)
         expected.flight.critical_energy_latched = generated.flight.critical_energy_latched = (i % 89 == 0);
         expected.flight.terminal_latched = generated.flight.terminal_latched = (i % 97 == 7);
         expected.flight.nav_ready_mask = generated.flight.nav_ready_mask = (i % 3 ? 30u : 28u);
+        expected.flight.obstacle_recovery_mode = generated.flight.obstacle_recovery_mode =
+            k == 23 ? FLIGHT_MODE_ALT_HOLD : FLIGHT_MODE_NONE;
         if (k == 16 && i % 60 == 16)
             expected.mission.state = generated.mission.state = MISSION_STATE_RUNNING;
 #ifdef FLIGHT_BENCH_CLOSED_LOOP
@@ -112,8 +116,11 @@ int main(void)
             coverage |= 4u;
         if (!in.rc_fresh && old_owner == AUTHORITY_PILOT && expected.authority.owner == AUTHORITY_NONE)
             coverage |= 8u;
+        if (armed && k == 23 && !expected.flight.critical_energy_latched &&
+            !expected.flight.terminal_latched && expected.authority.owner == old_owner)
+            coverage |= 16u;
     }
-    if (coverage != 15u) {
+    if (coverage != 31u) {
         fprintf(stderr, "Authority test missed an expected case: 0x%x\n", coverage);
         return 2;
     }

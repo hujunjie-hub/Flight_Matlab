@@ -17,8 +17,7 @@ if options.Release
     return
 end
 shared = {'script','script/codegen','script/modeling','script/simulation','bus','simulation','lib', ...
-    'model/FMS','model/Controller','model/Plant','model/INS','utils/log_parser','tests/mbd', ...
-    'simulation/sil','script/simulation/sil','work/mex'};
+    'model/FMS','model/Controller','model/Plant','model/INS','utils/log_parser','tests/mbd'};
 addPaths(fullfile(root,shared));
 if isempty(activeSelection) || nargin >= 2
     requested = flight_simulation_profile;
